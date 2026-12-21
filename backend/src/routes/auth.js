@@ -20,19 +20,19 @@ router.post('/register', async (req, res)=>{
             sameSite: 'lax',
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
-        res.json({'message': 'Sucsesful'})
+        res.status(201).json({'message': 'Registration Successful'})
     } catch (err) {
-        res.json({'error':err.message})
+        res.status(409).json({'error':err.message})
     }
 })
 
 router.post('/login', async (req, res)=>{
     try {
-        const {login, password} = req.body;
-        if (!login || !password) {
-            return res.status(400).json({ error: 'login and password are required' });
+        const {email, password} = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ error: 'email and password are required' });
         }
-        const user =  await authService.login(login, password);
+        const user =  await authService.login(email, password);
 
         const token = jwt.sign({userId:user.id}, process.env.JWT_SECRET, {expiresIn: process.env.JWT_EXPIRES_IN})
 

@@ -4,9 +4,13 @@ import AuthHeader from '../components/auth/AuthHeader'
 import FormInput from '../components/auth/FormInput'
 import AuthLink from '../components/auth/AuthLink'
 import { useForm } from "react-hook-form"
+import { useNavigate } from 'react-router-dom'
 function LoginPage() {
+  const navigate = useNavigate()
   const{register,
       handleSubmit,
+      setError,
+      clearErrors,
       formState:{errors}
     } = useForm();
 
@@ -23,6 +27,34 @@ function LoginPage() {
 
     const onSubmit =(data)=>{
       console.log(data);
+      const {email, password} = data;
+      clearErrors()
+      fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: email.toLowerCase(), password }),
+      })
+      .then((res)=>{
+         return res.json().then((data)=>{
+          if(!res.ok){
+            throw new Error(data?.error || 'Registration failed')
+          }
+          return data
+        })
+        
+      })
+      .then((data)=>{
+        console.log(data);
+        navigate('/users')
+      })
+      .catch((err) => {
+        setError('root.server', {
+          type: 'server',
+          message: err.message || 'Login failed',
+        })
+      })
+      
     }
 
 
@@ -58,6 +90,12 @@ function LoginPage() {
           inputRef={passwordField.ref}
           error={errors.password?.message}
         />
+        {errors.root?.server?.message && (
+          <p role="alert"
+            className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {errors.root.server.message}
+          </p>
+        )}
         <button
           type="submit"
           className="mt-1 h-12 w-full cursor-pointer rounded-lg bg-blue-700 px-4 text-base font-semibold text-white transition-colors hover:bg-blue-800 active:bg-blue-900"

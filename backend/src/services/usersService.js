@@ -17,20 +17,18 @@ async function getUsers(){
 
 async function createUser(login, email, password) {
     const normalizeEmail = email.trim().toLowerCase();
-    const normalizeLogin = login.trim().toLowerCase();
+    
     const existingEmail = await prisma.user.findUnique({where:{email:normalizeEmail}});
-    const existingLogin = await prisma.user.findUnique({where:{login:normalizeLogin}});
+    
     if (existingEmail){
         throw new Error("User with this email already exist")
     }
-    if(existingLogin){
-        throw new Error("User with this login already exist")
-    }
+    
     const hashPassword =await bcrypt.hash(password,10);
 
     const user = await prisma.user.create({
         data:{
-        login: normalizeLogin,
+        login,
         email : normalizeEmail,
         hashPassword,
         lastLogin: new Date()
@@ -59,12 +57,12 @@ async function getUserById(id) {
     return user
 }
 
-async function getUserByName(login) {
-    const user = await prisma.user.findUnique({where:{login:login.trim().toLowerCase()},})
-    if(!user){
-        throw new Error("user not Found")
-    }
-    return user
+async function getUserByEmail(email) {
+    const user = await prisma.user.findUnique({
+        where: { email: email.trim().toLowerCase() },
+    });
+    if (!user) throw new Error('Wrong email or password');
+    return user;
 }
 async function changeStatus(id, newStatus){
     const user = await prisma.user.findUnique({where:{id:id},select: { id: true },});
@@ -85,4 +83,4 @@ async function updateLastLogin(id) {
     });
 }
 
-module.exports = {getUsers, createUser, deleteById, getUserById, changeStatus,getUserByName, updateLastLogin}
+module.exports = {getUsers, createUser, deleteById, getUserById, changeStatus,getUserByEmail, updateLastLogin}

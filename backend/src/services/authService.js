@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const { createUser,getUserByName,updateLastLogin } = require('./usersService');
+const { createUser,getUserByEmail,updateLastLogin } = require('./usersService');
 
 
  async function register(login, email, password){
@@ -8,8 +8,8 @@ const { createUser,getUserByName,updateLastLogin } = require('./usersService');
 
 }
 
-async function login(login, password) {
-    const user = await getUserByName(login)
+async function login(email, password) {
+    const user = await getUserByEmail(email)
     if (!user) {
         throw new Error('Wrong login or password');
     }

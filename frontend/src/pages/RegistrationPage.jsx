@@ -3,15 +3,19 @@ import AuthHeader from '../components/auth/AuthHeader'
 import FormInput from '../components/auth/FormInput'
 import AuthLink from '../components/auth/AuthLink'
 import { useForm } from "react-hook-form"
+import { useNavigate } from 'react-router-dom'
 
 function RegistrationPage() {
+  const navigate = useNavigate()
 
   const{register,
     handleSubmit,
+    setError,
+    clearErrors,
     formState:{errors}
   } = useForm();
 
-  const nameField = register('name', {
+  const loginField = register('login', {
     required: 'Enter Name',
     minLength: {
       value: 2,
@@ -36,7 +40,38 @@ function RegistrationPage() {
 
   const onSubmit =(data)=>{
     console.log(data);
+    const {login, email, password} = data
+    clearErrors() 
+    const sendData = {
+      login,
+      email:email.toLowerCase(),
+      password
+    } 
     
+    fetch('/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include', 
+      body: JSON.stringify(sendData),})
+      .then((res) =>{
+        return res.json().then((data)=>{
+          if(!res.ok){
+            throw new Error(data?.error || 'Registration failed')  
+          }
+        })
+      })
+      .then((data)=>{
+        console.log(data);
+        navigate('/users')
+      })
+      .catch((err)=>{
+        const message = err.message || 'Registration failed';
+        if (message.toLowerCase().includes('email')) {
+          setError('email', { type: 'server', message })
+        } else {
+          setError('root.server', { type: 'server', message })
+        }
+        })
   }
   return (
     <AuthLayout>
@@ -47,16 +82,16 @@ function RegistrationPage() {
 
       <form className="mt-7 grid gap-5" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormInput
-          id="register-name"
+          id="register-login"
           label="Имя"
-          name={nameField.name}
+          name={loginField.name}
           type="text"
           placeholder="Введите имя"
-          autoComplete="name"
-          onChange={nameField.onChange}
-          onBlur={nameField.onBlur}
-          inputRef={nameField.ref}
-          error={errors.name?.message}
+          autoComplete="login"
+          onChange={loginField.onChange}
+          onBlur={loginField.onBlur}
+          inputRef={loginField.ref}
+          error={errors.login?.message}
         />
         <FormInput
           id="register-email"
@@ -83,6 +118,12 @@ function RegistrationPage() {
           inputRef={passwordField.ref}
           error={errors.password?.message}
         />
+        {errors.root?.server?.message && (
+          <p role="alert"
+            className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {errors.root.server.message}
+          </p>
+        )}
         <button
           type="submit"
           className="mt-1 h-12 w-full cursor-pointer rounded-lg bg-blue-700 px-4 text-base font-semibold text-white transition-colors hover:bg-blue-800 active:bg-blue-900"

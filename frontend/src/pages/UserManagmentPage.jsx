@@ -1,15 +1,72 @@
 import UsersHeader from '../components/users/UsersHeader'
 import UsersToolbar from '../components/users/UsersToolbar'
 import UsersTable from '../components/users/UsersTable'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
-const users = [
-  { id: 1, name: 'Анна Смирнова', email: 'anna@example.com', status: 'active', lastLogin: '20.12.2026, 14:32' },
-  { id: 2, name: 'Иван Петров', email: 'ivan@example.com', status: 'active', lastLogin: '20.12.2026, 11:15' },
-  { id: 3, name: 'Мария Козлова', email: 'maria@example.com', status: 'blocked', lastLogin: '19.12.2026, 09:40' },
-  { id: 4, name: 'Алексей Орлов', email: 'alex@example.com', status: 'unverified', lastLogin: '18.12.2026, 16:08' },
-]
+
 
 function UserManagmentPage() {
+  const navigate = useNavigate()
+  const [users, setUsers] = useState([])
+  const [currentUser, setCurrentUser] = useState(null)
+
+  useEffect(()=>{
+    let cancelled = false;
+    fetch('/auth/me', { credentials: 'include' })
+    .then((res)=>{
+      return res.json().then((data)=>{
+        if (!res.ok) throw new Error(data?.error || 'Unauthorized')
+        return data
+      })
+    })
+    .then((data)=>{
+      if(cancelled) return
+      setCurrentUser(data)
+    })
+    .catch((err)=>{
+      if (cancelled) return
+      navigate('/login', { replace: true })
+    })
+
+    return () => {cancelled = true}
+  },[navigate])
+
+  useEffect(() => {
+    if (!currentUser) return
+
+    let cancelled = false
+
+    fetch('/users', { credentials: 'include' })
+      .then((res) =>
+        res
+          .json()
+          .catch(() => null)
+          .then((data) => {
+            if (!res.ok) {
+              const err = new Error(data?.error || 'Failed to load users')
+              err.status = res.status
+              throw err
+            }
+            return data
+          })
+      )
+      .then((list) => {
+        if (!cancelled) setUsers(list)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        if (err.status === 401 || err.status === 403) {
+          navigate('/login', { replace: true })
+        } else {
+          console.log(err.message)
+        }
+      })
+
+    return () => { cancelled = true }
+  }, [currentUser, navigate])
+
+
   return (
     <div className="min-h-dvh bg-slate-100 text-slate-900">
       <UsersHeader />

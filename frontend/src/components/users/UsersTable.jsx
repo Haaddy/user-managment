@@ -28,7 +28,7 @@ function UsersTable(props) {
           {users.map((user) => (
             <UserTableRow
               key={user.id}
-              name={user.name}
+              name={user.login}
               email={user.email}
               status={user.status}
               lastLogin={user.lastLogin}

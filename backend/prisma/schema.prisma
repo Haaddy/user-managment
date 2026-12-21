@@ -19,7 +19,7 @@ enum UserStatus {
 
 model User {
   id Int @id @default(autoincrement())
-  login String @unique
+  login String 
   email String @unique
   hashPassword String
   status UserStatus @default(Unverified)

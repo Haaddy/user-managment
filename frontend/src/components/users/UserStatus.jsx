@@ -1,7 +1,7 @@
 const statuses = {
-  active: { label: 'Активен', className: 'bg-emerald-50 text-emerald-800' },
-  blocked: { label: 'Заблокирован', className: 'bg-red-50 text-red-800' },
-  unverified: { label: 'Не подтверждён', className: 'bg-amber-50 text-amber-800' },
+  Active: { label: 'Активен', className: 'bg-emerald-50 text-emerald-800' },
+  Blocked: { label: 'Заблокирован', className: 'bg-red-50 text-red-800' },
+  Unverified: { label: 'Не подтверждён', className: 'bg-amber-50 text-amber-800' },
 }
 
 function UserStatus(props) {
