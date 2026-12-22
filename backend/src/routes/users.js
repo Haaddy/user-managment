@@ -32,21 +32,36 @@ router.delete('/:id', async (req, res)=>{
     
 })
 
-router.patch('/:id/status',  async (req, res) =>{
-    try {
-        const id = Number(req.params.id);
-        const status = req.body.status;
-        if(!ALLOWED_STATUSES.includes(status)){
-           return res.status(400).json({ error: 'Invalid status' });
-        }
+// router.patch('/:id/status',  async (req, res) =>{
+//     try {
+//         const id = Number(req.params.id);
+//         const status = req.body.status;
+//         if(!ALLOWED_STATUSES.includes(status)){
+//            return res.status(400).json({ error: 'Invalid status' });
+//         }
 
-        const user = await usersService.changeStatus(id,status)
-        res.json(user)
-    } catch (error) {
-        res.json(error.message)
-    }
+//         const user = await usersService.changeStatus(id,status)
+//         res.json(user)
+//     } catch (error) {
+//         res.json(error.message)
+//     }
     
-})
+// })
+
+router.patch('/:id/block', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const { isBlocked } = req.body;
+    if (typeof isBlocked !== 'boolean') {
+      return res.status(400).json({ error: 'isBlocked must be boolean' });
+    }
+
+    const user = await usersService.setBlocked(id, isBlocked);
+    res.json(user); // { id, login, email, status, isBlocked, lastLogin, createdAt }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // router.post('/create', async (req, res)=>{
 //     try {

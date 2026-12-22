@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom'
-
-function UsersHeader() {
+function UsersHeader({logout}) {
   return (
   <header className="border-b border-slate-200 bg-white">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
@@ -14,15 +12,15 @@ function UsersHeader() {
           Управление пользователями
         </span>
       </div>
-      <Link
-        to="/login"
+      <button
+        onClick={logout}
         className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700! hover:bg-slate-50 hover:no-underline focus-visible:outline-blue-600"
       >
         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M10 17v3H4V4h6v3M9 12h12m-5-5 5 5-5 5" />
         </svg>
         Выйти
-      </Link>
+      </и>
     </div>
   </header>
   )

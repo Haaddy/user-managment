@@ -1,15 +1,16 @@
 import UserTableRow from './UserTableRow'
 
 function UsersTable(props) {
-  const { users } = props
+  const { users, toggleAll, selectetIds,toggleUser } = props
 
+  const allSelected = users.length > 0 && users.every((u)=> selectetIds.includes(u.id))
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[700px] text-left text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
           <tr>
             <th scope="col" className="w-14 px-5 py-4">
-              <input type="checkbox" aria-label="Выбрать всех пользователей" className="size-4 cursor-pointer rounded border-slate-300 accent-blue-700" />
+              <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Выбрать всех пользователей" className="size-4 cursor-pointer rounded border-slate-300 accent-blue-700" />
             </th>
             <th scope="col" className="px-4 py-4 font-semibold">Имя</th>
             <th scope="col" className="px-4 py-4 font-semibold">Электронная почта</th>
@@ -30,8 +31,11 @@ function UsersTable(props) {
               key={user.id}
               name={user.login}
               email={user.email}
-              status={user.status}
+              status={user.isBlocked ? 'Blocked': user.status}
               lastLogin={user.lastLogin}
+              checked={selectetIds.includes(user.id)}
+              onToggle={toggleUser}
+              id={user.id}
             />
           ))}
         </tbody>

@@ -14,7 +14,6 @@ datasource db {
 enum UserStatus {
   Unverified
   Active
-  Blocked
 }
 
 model User {
@@ -23,6 +22,7 @@ model User {
   email String @unique
   hashPassword String
   status UserStatus @default(Unverified)
+  isBlocked Boolean @default(false)
   lastLogin DateTime
   createdAt DateTime @default(now())
 }

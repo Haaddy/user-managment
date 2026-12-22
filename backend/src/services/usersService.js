@@ -6,6 +6,7 @@ const PUBLIC_USER_FIELDS = {
     login: true,
     email: true,
     status: true,
+    isBlocked:true,
     lastLogin: true,
     createdAt: true,
 };
@@ -64,16 +65,27 @@ async function getUserByEmail(email) {
     if (!user) throw new Error('Wrong email or password');
     return user;
 }
-async function changeStatus(id, newStatus){
-    const user = await prisma.user.findUnique({where:{id:id},select: { id: true },});
-    if(!user) {
-        throw new Error("User not Found");
-    }
-    return prisma.user.update({
-        where: {id:id},
-        data:{status:newStatus},
-        select: { id: true },
-    })
+// async function changeStatus(id, newStatus){
+//     const user = await prisma.user.findUnique({where:{id:id},select: { id: true },});
+//     if(!user) {
+//         throw new Error("User not Found");
+//     }
+//     return prisma.user.update({
+//         where: {id:id},
+//         data:{status:newStatus},
+//         select: { id: true },
+//     })
+// }
+
+async function setBlocked(id, isBlocked) {
+  const user = await prisma.user.findUnique({ where: { id } });
+  if (!user) throw new Error('User not Found');
+
+  return prisma.user.update({
+    where: { id },
+    data: { isBlocked },
+    select: PUBLIC_USER_FIELDS,
+  });
 }
 
 async function updateLastLogin(id) {
@@ -83,4 +95,4 @@ async function updateLastLogin(id) {
     });
 }
 
-module.exports = {getUsers, createUser, deleteById, getUserById, changeStatus,getUserByEmail, updateLastLogin}
+module.exports = {getUsers, createUser, deleteById, getUserById,getUserByEmail, updateLastLogin, setBlocked}

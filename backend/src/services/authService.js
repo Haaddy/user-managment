@@ -17,7 +17,7 @@ async function login(email, password) {
     if(!isMatch){
         throw new Error('Wrong login or password');
     }
-    if(user.status === 'Blocked'){
+    if (user.isBlocked) {
         throw new Error('This account is blocked')
     }
     const now = new Date()

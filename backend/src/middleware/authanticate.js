@@ -8,7 +8,7 @@ async function authanticate(req, res, next) {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
         const user = await prisma.user.findUnique({ where: { id: payload.userId } });
         if (!user) return res.status(401).json({ error: 'Unauthorized' });
-        if (user.status === 'Blocked') return res.status(403).json({ error: 'Account is blocked' });
+        if (user.isBlocked) return res.status(403).json({ error: 'Account is blocked' });
         req.user = user;
         next();
     } catch {
