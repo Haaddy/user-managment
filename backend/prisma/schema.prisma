@@ -25,4 +25,6 @@ model User {
   isBlocked Boolean @default(false)
   lastLogin DateTime
   createdAt DateTime @default(now())
+  emailVerifyTokenHash String?
+  emailVerifyExpiresAt DateTime?
 }

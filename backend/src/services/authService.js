@@ -1,24 +1,26 @@
 const bcrypt = require('bcrypt');
 const { createUser,getUserByEmail,updateLastLogin } = require('./usersService');
-
+const httpError = require('../utils/httpError');
+const mailService = require('./mailService');
 
  async function register(login, email, password){
     const user = await createUser(login, email, password);
+    try{
+        await mailService.sendVerificationEmail(user)
+    }catch(err){
+        console.error('Failed to send verification email:', err.message);
+    }
     return user;
-
 }
 
 async function login(email, password) {
     const user = await getUserByEmail(email)
-    if (!user) {
-        throw new Error('Wrong login or password');
-    }
     const isMatch = await bcrypt.compare(password, user.hashPassword)
     if(!isMatch){
-        throw new Error('Wrong login or password');
+        throw httpError(401, 'Wrong email or password');
     }
     if (user.isBlocked) {
-        throw new Error('This account is blocked')
+        throw httpError(403, 'This account is blocked')
     }
     const now = new Date()
     await updateLastLogin(user.id);

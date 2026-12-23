@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const prisma = require('../db/prisma');
+const httpError = require('../utils/httpError');
 
 const PUBLIC_USER_FIELDS = {
     id: true,
@@ -22,7 +23,7 @@ async function createUser(login, email, password) {
     const existingEmail = await prisma.user.findUnique({where:{email:normalizeEmail}});
     
     if (existingEmail){
-        throw new Error("User with this email already exist")
+        throw httpError(409, "User with this email already exist")
     }
     
     const hashPassword =await bcrypt.hash(password,10);
@@ -42,7 +43,7 @@ async function createUser(login, email, password) {
 async function deleteById(id) {
     const user = await prisma.user.findUnique({where:{id:id}, select:PUBLIC_USER_FIELDS});
     if(!user){
-        throw new Error("User not Found");
+        throw httpError(404, "User not Found");
     }
 
     await prisma.user.delete({where: {id:id}});
@@ -53,7 +54,7 @@ async function deleteById(id) {
 async function getUserById(id) {
     const user = await prisma.user.findUnique({where:{id:id},select:PUBLIC_USER_FIELDS});
     if(!user){
-        throw new Error("User not Found");
+        throw httpError(404, "User not Found");
     }
     return user
 }
@@ -62,24 +63,12 @@ async function getUserByEmail(email) {
     const user = await prisma.user.findUnique({
         where: { email: email.trim().toLowerCase() },
     });
-    if (!user) throw new Error('Wrong email or password');
+    if (!user) throw httpError(401, 'Wrong email or password');
     return user;
 }
-// async function changeStatus(id, newStatus){
-//     const user = await prisma.user.findUnique({where:{id:id},select: { id: true },});
-//     if(!user) {
-//         throw new Error("User not Found");
-//     }
-//     return prisma.user.update({
-//         where: {id:id},
-//         data:{status:newStatus},
-//         select: { id: true },
-//     })
-// }
-
 async function setBlocked(id, isBlocked) {
   const user = await prisma.user.findUnique({ where: { id } });
-  if (!user) throw new Error('User not Found');
+  if (!user) throw httpError(404, 'User not Found');
 
   return prisma.user.update({
     where: { id },

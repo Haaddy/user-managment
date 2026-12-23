@@ -5,6 +5,8 @@ import FormInput from '../components/auth/FormInput'
 import AuthLink from '../components/auth/AuthLink'
 import { useForm } from "react-hook-form"
 import { useNavigate } from 'react-router-dom'
+import authAPI from '../api/authApi'
+
 function LoginPage() {
   const navigate = useNavigate()
   const{register,
@@ -26,35 +28,17 @@ function LoginPage() {
     })
 
     const onSubmit =(data)=>{
-      console.log(data);
       const {email, password} = data;
       clearErrors()
-      fetch('/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email: email.toLowerCase(), password }),
-      })
-      .then((res)=>{
-         return res.json().then((data)=>{
-          if(!res.ok){
-            throw new Error(data?.error || 'Registration failed')
-          }
-          return data
-        })
-        
-      })
-      .then((data)=>{
-        console.log(data);
-        navigate('/users')
-      })
+
+      authAPI.login({ email: email.toLowerCase(), password })
+      .then(() => navigate('/users'))
       .catch((err) => {
         setError('root.server', {
           type: 'server',
           message: err.message || 'Login failed',
         })
-      })
-      
+      })   
     }
 
 
@@ -105,12 +89,6 @@ function LoginPage() {
       </form>
 
       <AuthLink text="Нет аккаунта?" linkText="Зарегистрироваться" to="/register" />
-
-      <div className="mt-4 text-center text-sm">
-        <Link to="/users" className="font-medium text-blue-700! hover:underline">
-          Список пользователей
-        </Link>
-      </div>
     </AuthLayout>
   )
 }

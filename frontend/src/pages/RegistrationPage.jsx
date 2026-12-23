@@ -4,6 +4,8 @@ import FormInput from '../components/auth/FormInput'
 import AuthLink from '../components/auth/AuthLink'
 import { useForm } from "react-hook-form"
 import { useNavigate } from 'react-router-dom'
+import authAPI from '../api/authApi'
+
 
 function RegistrationPage() {
   const navigate = useNavigate()
@@ -48,30 +50,21 @@ function RegistrationPage() {
       password
     } 
     
-    fetch('/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include', 
-      body: JSON.stringify(sendData),})
-      .then((res) =>{
-        return res.json().then((data)=>{
-          if(!res.ok){
-            throw new Error(data?.error || 'Registration failed')  
-          }
-        })
-      })
-      .then((data)=>{
-        console.log(data);
-        navigate('/users')
-      })
-      .catch((err)=>{
-        const message = err.message || 'Registration failed';
+     authAPI.register(sendData)
+      .then(() => navigate('/users',{
+        state:{
+          showVerifyModal:true,
+          verifyEmail: sendData.email,
+        }
+      }))
+      .catch((err) => {
+        const message = err.message || 'Registration failed'
         if (message.toLowerCase().includes('email')) {
           setError('email', { type: 'server', message })
         } else {
           setError('root.server', { type: 'server', message })
         }
-        })
+      })
   }
   return (
     <AuthLayout>

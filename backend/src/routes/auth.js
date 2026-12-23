@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const router = express.Router();
 const authService = require('../services/authService')
 require('dotenv').config();
+const mailService = require('../services/mailService');
 const authanticate = require('../middleware/authanticate');
 
 
@@ -22,7 +23,7 @@ router.post('/register', async (req, res)=>{
         })
         res.status(201).json({'message': 'Registration Successful'})
     } catch (err) {
-        res.status(409).json({'error':err.message})
+        res.status(err.status || 500).json({'error':err.message})
     }
 })
 
@@ -43,7 +44,7 @@ router.post('/login', async (req, res)=>{
         })
         res.json({'message': 'Sucsesful'})
     } catch (error) {
-        res.status(401).json({'error':error.message})
+        res.status(error.status || 500).json({'error':error.message})
     }
     
 })
@@ -63,4 +64,31 @@ router.post('/logout', (req, res) => {
     res.json({ message: 'Logged out' });
 })
 
+router.post('/verify',async (req, res)=>{
+    try{
+        const {token} = req.body;
+        if(!token){
+            return res.status(400).json({ error: 'Verification token is required'})
+        }
+        const result = await mailService.verifyEmail(token);
+        res.json(result)
+    }catch(err){
+        res.status(err.status || 500).json({error:err.message})
+    }
+})
+
+router.post('/resend-verification', authanticate, async (req, res) => {
+    try {
+        if (req.user.status === 'Active') {
+            return res.status(400).json({ error: 'Email is already verified' });
+        }
+        await mailService.sendVerificationEmail(req.user);
+        res.json({ message: 'Verification email sent' });
+    } catch (err) {
+        console.error('Failed to resend verification email:', err.message);
+        res.status(err.status || 502).json({
+            error: err.status ? err.message : 'Failed to send verification email',
+        });
+    }
+});
 module.exports = router;
