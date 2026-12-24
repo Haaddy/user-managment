@@ -19,25 +19,26 @@ async function getUsers(){
 
 async function createUser(login, email, password) {
     const normalizeEmail = email.trim().toLowerCase();
-    
-    const existingEmail = await prisma.user.findUnique({where:{email:normalizeEmail}});
-    
-    if (existingEmail){
-        throw httpError(409, "User with this email already exist")
+    const hashPassword =await bcrypt.hash(password,10);
+    try{
+        const user = await prisma.user.create({
+            data:{
+            login,
+            email : normalizeEmail,
+            hashPassword,
+            lastLogin: new Date()
+            },
+            select: PUBLIC_USER_FIELDS
+        })
+        return user;
+    }catch(err){
+        if (err.code === 'P2002') {
+            throw httpError(409, 'User with this email already exists');
+        }
+        throw err;
     }
     
-    const hashPassword =await bcrypt.hash(password,10);
-
-    const user = await prisma.user.create({
-        data:{
-        login,
-        email : normalizeEmail,
-        hashPassword,
-        lastLogin: new Date()
-        },
-        select: PUBLIC_USER_FIELDS
-    })
-    return user;
+    
 }
 
 async function deleteById(id) {
