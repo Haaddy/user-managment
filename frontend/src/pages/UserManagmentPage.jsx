@@ -30,7 +30,7 @@ function UserManagmentPage() {
             Пользователи
           </h1>
           <p className="text-sm leading-6 text-slate-600">
-            Просматривайте аккаунты и управляйте их статусами.
+            Просматривайте аккаунты и управляйте ими.
           </p>
         </div>
 
