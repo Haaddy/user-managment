@@ -33,7 +33,7 @@ function useUsers({ currentUser, showNote, clearSelection }) {
     return () => {
       cancelled = true
     }
-    // handleError и showNote пересоздаются каждый рендер, поэтому в зависимостях их нет
+    
   }, [currentUser, navigate])
 
   const deleteUsers = (ids) => {

@@ -41,7 +41,6 @@ function RegistrationPage() {
 
 
   const onSubmit =(data)=>{
-    console.log(data);
     const {login, email, password} = data
     clearErrors() 
     const sendData = {

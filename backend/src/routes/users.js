@@ -1,14 +1,15 @@
 const express = require('express');
 const router = express.Router();
 
-const usersService = require('../services/usersService')
+const usersService = require('../services/usersService');
+const sendError = require('../utils/sendError');
 
 router.get('/', async (req, res) => {
     try {
         const result = await usersService.getUsers();
         res.json(result)
     } catch (error) {
-        res.status(error.status || 500).json({ error: error.message })
+        sendError(res, error)
     }
 })
 
@@ -22,7 +23,7 @@ router.get('/:id', async (req, res) => {
         const user = await usersService.getUserById(id);
         res.json(user)
     } catch (error) {
-        res.status(error.status || 500).json({ error: error.message })
+        sendError(res, error)
     }
 })
 
@@ -36,7 +37,7 @@ router.delete('/:id', async (req, res) => {
         const deleted = await usersService.deleteById(id);
         res.json(deleted)
     } catch (error) {
-        res.status(error.status || 500).json({ error: error.message })
+        sendError(res,error)
     }
 })
 
@@ -55,7 +56,7 @@ router.patch('/:id/block', async (req, res) => {
         const user = await usersService.setBlocked(id, isBlocked);
         res.json(user); // { id, login, email, status, isBlocked, lastLogin, createdAt }
     } catch (error) {
-        res.status(error.status || 500).json({ error: error.message })
+        sendError(res, error)
     }
 })
 

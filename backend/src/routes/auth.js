@@ -5,6 +5,7 @@ const authService = require('../services/authService')
 require('dotenv').config();
 const mailService = require('../services/mailService');
 const authanticate = require('../middleware/authanticate');
+const sendError = require('../utils/sendError');
 
 
 
@@ -23,7 +24,7 @@ router.post('/register', async (req, res)=>{
         })
         res.status(201).json({'message': 'Registration Successful'})
     } catch (err) {
-        res.status(err.status || 500).json({'error':err.message})
+        sendError(res, err)
     }
 })
 
@@ -44,7 +45,7 @@ router.post('/login', async (req, res)=>{
         })
         res.json({'message': 'Sucsesful'})
     } catch (error) {
-        res.status(error.status || 500).json({'error':error.message})
+        sendError(res, error);
     }
     
 })
@@ -73,7 +74,7 @@ router.post('/verify',async (req, res)=>{
         const result = await mailService.verifyEmail(token);
         res.json(result)
     }catch(err){
-        res.status(err.status || 500).json({error:err.message})
+        sendError(res, err);
     }
 })
 
@@ -85,10 +86,8 @@ router.post('/resend-verification', authanticate, async (req, res) => {
         await mailService.sendVerificationEmail(req.user);
         res.json({ message: 'Verification email sent' });
     } catch (err) {
-        console.error('Failed to resend verification email:', err.message);
-        res.status(err.status || 502).json({
-            error: err.status ? err.message : 'Failed to send verification email',
-        });
+        sendError(res, err, 'Failed to send verification email');
+        
     }
 });
 module.exports = router;

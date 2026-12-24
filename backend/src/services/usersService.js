@@ -31,7 +31,7 @@ async function createUser(login, email, password) {
             select: PUBLIC_USER_FIELDS
         })
         return user;
-    }catch(err){
+    }catch(err){ // solution 
         if (err.code === 'P2002') {
             throw httpError(409, 'User with this email already exists');
         }
