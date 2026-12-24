@@ -2,12 +2,9 @@ const crypto = require('crypto')
 const prisma = require('../db/prisma')
 const httpError = require('../utils/httpError')
 const { sendMail } = require('../utils/mailer')
-
+const getUniqIdValue = require('../utils/getUniqIdValue')
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000
 
-function createVerifyToken() {
-  return crypto.randomBytes(32).toString('hex')
-}
 
 function hashVerifyToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex')
@@ -18,7 +15,7 @@ function buildVerifyLink(token) {
 }
 
 async function sendVerificationEmail(user) {
-  const token = createVerifyToken()
+  const token = getUniqIdValue()
 
   await prisma.user.update({
     where: { id: user.id },

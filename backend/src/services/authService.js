@@ -3,13 +3,17 @@ const { createUser,getUserByEmail,updateLastLogin } = require('./usersService');
 const httpError = require('../utils/httpError');
 const mailService = require('./mailService');
 
+function sendVerificationEmailInBackground(user) {
+    setImmediate(() => {
+        mailService.sendVerificationEmail(user).catch((err) => {
+            console.error('Failed to send verification email:', err.message);
+        });
+    });
+}
+
  async function register(login, email, password){
     const user = await createUser(login, email, password);
-    try{
-        await mailService.sendVerificationEmail(user)
-    }catch(err){
-        console.error('Failed to send verification email:', err.message);
-    }
+    sendVerificationEmailInBackground(user); 
     return user;
 }
 
