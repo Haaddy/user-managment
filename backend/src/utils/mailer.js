@@ -1,27 +1,21 @@
-const nodemailer = require('nodemailer')
-require('dotenv').config()
+const { Resend } = require('resend');
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-})
-
-transporter.verify((err) => {
-  if (err) console.error('SMTP failed:', err.message)
-  else console.log('SMTP ready to send')
-})
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendMail({ to, subject, text, html }) {
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+  const { data, error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM || 'onboarding@resend.dev',
     to,
     subject,
     text,
     html,
-  })
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Failed to send email');
+  }
+
+  return data;
 }
 
-module.exports = { sendMail }
+module.exports = { sendMail };
