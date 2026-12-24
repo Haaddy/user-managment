@@ -3,7 +3,8 @@ function isDatabaseUnavailable(err) {
         ['P1001', 'P1002', 'P1017'].includes(err.code) ||
         /EAUTHTIMEOUT|08006|timeout while waiting for message|Connection terminated|ECONNRESET|ETIMEDOUT/i.test(
             err.message || ''
-        )
+        ) ||
+        ['ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'ETIMEDOUT'].includes(err.code)
     );
 }
 
